@@ -218,10 +218,22 @@ if (typeof firebase === 'undefined') {
     } catch (err) { fail(err); }
     $('submit').disabled = false;
   };
-  $('google').onclick = () => {
-    const g = new firebase.auth.GoogleAuthProvider(); g.setCustomParameters({prompt:'select_account'});
-    auth.signInWithPopup(g).catch(fail);
-  };
+ $('google').onclick = async () => {
+  try {
+    alert('Website Domain: ' + location.hostname);
+
+    const g = new firebase.auth.GoogleAuthProvider();
+    g.setCustomParameters({ prompt: 'select_account' });
+
+    await auth.signInWithPopup(g);
+
+  } catch (e) {
+    alert(
+      'Error Code: ' + e.code +
+      '\nError Message: ' + e.message
+    );
+  }
+};
   $('logout').onclick = () => auth.signOut();
   window.onhashchange = () => { render(); scrollTo(0,0); };
   db.collection('site').doc('config').onSnapshot(d => applySite(d.data() || {}), () => {});
