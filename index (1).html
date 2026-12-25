@@ -1,0 +1,242 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>মতুয়া ডিজিটাল গ্রন্থাগার</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+Bengali:wght@400;600;800&family=Hind+Siliguri:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#fbf5ea;--card:#fffdf8;--ink:#2a160f;--mute:#83695a;--line:#ead9bd;--ac:#8e2a1d;--gold:#d6a243;--sh:0 10px 30px #5a2a1018}
+:root.dark{--bg:#140d0b;--card:#201512;--ink:#f6e9d6;--mute:#b59f8b;--line:#3d2a22;--sh:0 10px 30px #0008}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.75 'Hind Siliguri',sans-serif}
+h1,h2,h3,.serif{font-family:'Noto Serif Bengali',serif;line-height:1.5;margin:0}
+button,input{font:inherit;color:inherit}button{cursor:pointer;transition:.2s}button:active{transform:scale(.97)}
+.hero{background:radial-gradient(circle at 50% 0,#c4532b,transparent 70%),linear-gradient(160deg,#7a1f16,#3c0d0b);color:#fff3dc;text-align:center;border-radius:0 0 34px 34px;border-bottom:3px solid var(--gold)}
+.seal{width:76px;height:76px;margin:0 auto 10px;border-radius:50%;border:2px solid var(--gold);outline:1px solid var(--gold);outline-offset:5px;display:grid;place-items:center;font:800 1.4rem 'Noto Serif Bengali';color:#ffd98a;background:#ffffff14;object-fit:cover}
+#login{min-height:100vh}#login .hero{padding:44px 20px 80px}
+.box{max-width:400px;margin:-54px auto 30px;width:calc(100% - 32px);background:var(--card);border:1px solid var(--line);border-radius:24px;padding:20px;box-shadow:var(--sh)}
+.tabs{display:grid;grid-template-columns:1fr 1fr;background:var(--bg);border-radius:14px;padding:4px;margin-bottom:12px}
+.tabs button{border:0;background:none;border-radius:11px;padding:8px}.tabs .on{background:var(--ac);color:#fff}
+input{width:100%;padding:13px 15px;margin:6px 0;border:1px solid var(--line);border-radius:14px;background:var(--bg);outline:0}
+input:focus{border-color:var(--gold);box-shadow:0 0 0 3px #d6a24340}
+.main{width:100%;border:0;border-radius:14px;padding:13px;margin-top:8px;color:#fff;font-weight:600;background:var(--ac);box-shadow:0 6px 16px #7a1f1644}
+.link{border:0;background:none;color:var(--ac);padding:6px 0}.dark .link{color:var(--gold)}
+.or{text-align:center;color:var(--mute);margin:8px}
+#google{width:100%;display:flex;gap:10px;justify-content:center;align-items:center;padding:11px;border-radius:14px;border:1px solid var(--line);background:#fff;color:#222;font-weight:600}
+#google b{color:#4285f4;font:800 1.3rem sans-serif}
+header{display:flex;align-items:center;gap:10px;padding:14px 16px;max-width:760px;margin:auto}header .serif{flex:1;font-weight:600}
+.icon{border:1px solid #ffffff44;background:#ffffff14;border-radius:12px;padding:5px 11px}
+#app .hero header .seal{width:42px;height:42px;margin:0;font-size:.8rem;outline:0}
+#welcome{padding:8px 20px 30px}
+#view{max-width:760px;margin:auto;padding:18px 16px 50px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px;margin-top:14px}
+.book{border:0;border-radius:8px 18px 18px 8px;min-height:215px;padding:18px 12px;color:#fff1d0;background:linear-gradient(145deg,var(--c),#1d0907 140%);box-shadow:inset 7px 0 #0003,inset 9px 0 #ffd98a55,var(--sh);display:flex;flex-direction:column;justify-content:space-between;align-items:center;text-align:center}
+.book:hover{transform:translateY(-4px)}.book i{font-style:normal;color:var(--gold);font-size:1.5rem}.book small{opacity:.8}
+.row{display:block;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-left:4px solid var(--gold);border-radius:14px;padding:13px 15px;margin:10px 0;box-shadow:var(--sh)}
+.read{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:22px 18px;margin:14px 0;white-space:pre-wrap;overflow-wrap:anywhere;font-family:'Noto Serif Bengali';line-height:2.2;box-shadow:var(--sh)}
+.bar{display:flex;gap:8px;flex-wrap:wrap;justify-content:space-between;margin:10px 0}
+.pill{border:1px solid var(--line);background:var(--card);border-radius:30px;padding:6px 15px}
+.m{color:var(--mute)}
+#msg{position:fixed;bottom:14px;left:16px;right:16px;max-width:420px;margin:auto;background:#2a160f;color:#fff;border:1px solid var(--gold);border-radius:14px;padding:10px 14px;text-align:center}
+#msg:empty{display:none}
+/* লগ ইন পেজের ছবি */
+#login{position:relative;isolation:isolate}
+#login::before{content:"";position:fixed;inset:0;z-index:-1;background:linear-gradient(#0000 35%,#2a0c08d9 85%),#2a0c08 var(--bg-img,url("https://i.postimg.cc/FsHrq9R9/11337f266bc16f1fe8cd3ea400c3a2ff.webp")) center top/100% auto no-repeat}
+#login .hero{background:linear-gradient(#2a0c08cc,#2a0c0800);border:0;padding:14px 16px 0;height:52vh}
+#login .hero .seal{display:none}#login .hero h2,#login .hero div{text-shadow:0 2px 8px #000}
+#login .box{margin-top:0;background:color-mix(in srgb,var(--card) 90%,transparent);backdrop-filter:blur(10px)}
+</style>
+</head>
+<body>
+<section id="login" hidden>
+  <div class="hero"><div class="seal">হরি</div><h2 class="sitename">মতুয়া ডিজিটাল গ্রন্থাগার</h2><div id="greet">জয় হরিবোল</div></div>
+  <div class="box">
+    <div class="tabs"><button id="tIn" class="on">লগ ইন</button><button id="tUp">সাইন আপ</button></div>
+    <form id="form">
+      <input id="fname" placeholder="আপনার নাম" autocomplete="name" hidden>
+      <input id="email" type="email" placeholder="ইমেইল ঠিকানা" autocomplete="email" required>
+      <input id="pass" type="password" placeholder="পাসওয়ার্ড (কমপক্ষে ৬ অক্ষর)" minlength="6" required>
+      <button type="button" class="link" id="eye">পাসওয়ার্ড দেখুন</button> ·
+      <button type="button" class="link" id="forgot">পাসওয়ার্ড ভুলে গেছেন?</button>
+      <button class="main" id="submit">লগ ইন করুন</button>
+    </form>
+    <div class="or">— অথবা —</div>
+    <button id="google"><b>G</b> গুগল দিয়ে চালিয়ে যান</button>
+    <div class="m" style="text-align:center;font-size:.85rem;margin-top:10px">আপনার নাম ও ইমেইল সদস্য তালিকায় সংরক্ষিত হবে।</div>
+  </div>
+</section>
+
+<section id="app" hidden>
+  <div class="hero">
+    <header><img id="logo" class="seal" alt="" hidden><span class="serif sitename">মতুয়া ডিজিটাল গ্রন্থাগার</span>
+      <button class="icon" id="theme" aria-label="থিম">◐</button><button class="icon" id="logout">লগ আউট</button></header>
+    <div id="welcome"><h2 id="hello"></h2><div id="tagline">পবিত্র ধর্মগ্রন্থ পাঠ করুন</div></div>
+  </div>
+  <div id="view"></div>
+  <p id="foot" class="m" style="text-align:center;white-space:pre-wrap;padding:0 16px 30px"></p>
+</section>
+<div id="msg" role="status">লোড হচ্ছে…</div>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script>
+const firebaseConfig = {
+  apiKey: "AIzaSyBkxn_IdP-353AQ0wjX0W1r4OrkH0AtPlg",
+  authDomain: "matua-degital-library.firebaseapp.com",
+  projectId: "matua-degital-library",
+  storageBucket: "matua-degital-library.firebasestorage.app",
+  messagingSenderId: "789003250926",
+  appId: "1:789003250926:web:20af349d4ab977607557ff"
+};
+const $ = id => document.getElementById(id);
+const DEFAULT_BOOKS = [
+  {id:'harililamrita', title:'শ্রীশ্রী হরিলীলামৃত', author:'তারকচন্দ্র সরকার'},
+  {id:'guruchand-charit', title:'শ্রীশ্রী গুরুচাঁদ চরিত', author:'মহানন্দ হালদার'},
+  {id:'dwadash-ajna', title:'শ্রী শ্রী হরিচাঁদ ঠাকুরের দ্বাদশ আজ্ঞা'},
+  {id:'harisangeet', title:'শ্রী শ্রী হরিসঙ্গীত'},
+  {id:'mahasankirtan', title:'শ্রী শ্রী মহাসংকীর্তন'}
+];
+const COLORS = ['#8e2a1d','#1f5c4a','#6b3a7a','#1f4068','#8a5a12'];
+const store = {get:k=>{try{return localStorage.getItem(k)}catch(e){return null}}, set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}}};
+let auth, db, books = DEFAULT_BOOKS, chapters, openBook, stopCh, stops = [], signup = false, size = +store.get('size') || 18, timer;
+
+const el = (tag, text, cls) => { const e = document.createElement(tag); if (text) e.textContent = text; if (cls) e.className = cls; return e; };
+const btn = (text, cls, fn) => { const b = el('button', text, cls); b.onclick = fn; return b; };
+function msg(t, stay) { $('msg').textContent = t || ''; clearTimeout(timer); if (t && !stay) timer = setTimeout(() => $('msg').textContent = '', 7000); }
+const ERR = {
+  'auth/invalid-credential':'ইমেইল বা পাসওয়ার্ড ভুল।',
+  'auth/email-already-in-use':'এই ইমেইলে অ্যাকাউন্ট আছে। লগ ইন করুন।',
+  'auth/weak-password':'পাসওয়ার্ড কমপক্ষে ৬ অক্ষরের দিন।',
+  'auth/unauthorized-domain':'এই ঠিকানাটি Firebase-এর Authorized domains-এ যোগ করুন।',
+  'auth/operation-not-allowed':'Firebase-এ এই লগ ইন পদ্ধতি চালু করুন।',
+  'auth/popup-blocked':'পপ-আপ আটকে গেছে। Chrome-এ খুলুন।',
+  'auth/operation-not-supported-in-this-environment':'এখানে গুগল লগ ইন চলে না। হোস্ট করা লিংক Chrome-এ খুলুন।',
+  'auth/network-request-failed':'ইন্টারনেট সংযোগ দেখুন।'
+};
+const fail = e => msg(ERR[e.code] || 'হয়নি: ' + (e.code || e.message));
+
+function setTab(up) {
+  signup = up; $('fname').hidden = !up; $('forgot').hidden = up;
+  $('tUp').className = up ? 'on' : ''; $('tIn').className = up ? '' : 'on';
+  $('submit').textContent = up ? 'অ্যাকাউন্ট তৈরি করুন' : 'লগ ইন করুন';
+}
+async function saveMember(u) {
+  const ref = db.collection('users').doc(u.uid), now = firebase.firestore.FieldValue.serverTimestamp();
+  const data = {email:u.email, lastLogin:now};
+  if (u.displayName) data.name = u.displayName;
+  if (!(await ref.get()).exists) data.createdAt = now;
+  await ref.set(data, {merge:true});
+}
+function watch(id) {
+  if (openBook === id) return;
+  if (stopCh) stopCh();
+  openBook = id; chapters = null;
+  if (id) stopCh = db.collection('books').doc(id).collection('chapters').onSnapshot(s => {
+    chapters = s.docs.map(d => ({id:d.id, ...d.data()})).sort((a,b) => (a.order||0)-(b.order||0)); render();
+  }, fail);
+}
+function render() {
+  if (!auth.currentUser) return;
+  const [bid, cid] = location.hash.slice(1).split('/'), view = $('view');
+  const book = books.find(b => b.id === bid);
+  watch(book ? book.id : null); view.textContent = ''; $('welcome').hidden = !!book;
+  if (!book) {
+    const q = el('input'), grid = el('div','','grid'); q.placeholder = '🔍 গ্রন্থ খুঁজুন';
+    const show = () => {
+      grid.textContent = '';
+      books.forEach((b,i) => {
+        if (!b.title.includes(q.value.trim())) return;
+        const c = btn('', 'book', () => location.hash = b.id);
+        c.style.setProperty('--c', COLORS[i % COLORS.length]);
+        c.append(el('i','❁'), el('span', b.title, 'serif'), el('small', b.author || 'ধর্মগ্রন্থ'));
+        grid.append(c);
+      });
+      if (!grid.children.length) grid.append(el('p','কোনো গ্রন্থ পাওয়া যায়নি।','m'));
+    };
+    q.oninput = show; view.append(q);
+    const last = store.get('last');
+    if (last) view.append(btn('📖 যেখানে পড়ছিলেন সেখান থেকে পড়ুন', 'row', () => location.hash = last));
+    view.append(grid); show(); return;
+  }
+  view.append(btn(cid ? '← সূচিপত্র' : '← সব গ্রন্থ', 'pill', () => location.hash = cid ? book.id : ''), el('h2', book.title));
+  if (!chapters) return view.append(el('p','লোড হচ্ছে…','m'));
+  if (!cid) {
+    chapters.forEach((c,i) => view.append(btn((i+1).toLocaleString('bn-BD') + '। ' + c.title, 'row', () => location.hash = book.id + '/' + c.id)));
+    if (!chapters.length) view.append(el('p','এই গ্রন্থের পাঠ শিগগিরই যোগ করা হবে।','read'));
+    return;
+  }
+  const i = chapters.findIndex(c => c.id === cid), c = chapters[i];
+  if (!c) return view.append(el('p','অধ্যায় পাওয়া যায়নি।','m'));
+  store.set('last', book.id + '/' + cid);
+  const text = el('div', c.body, 'read'), zoom = el('div','','bar'), nav = el('div','','bar');
+  const fit = d => { size = Math.min(30, Math.max(14, size + d)); text.style.fontSize = size + 'px'; store.set('size', size); };
+  zoom.append(btn('অ− ছোট','pill',() => fit(-2)), btn('অ+ বড়','pill',() => fit(2)));
+  const to = n => location.hash = book.id + '/' + chapters[n].id;
+  if (i > 0) nav.append(btn('← আগের','pill',() => to(i-1)));
+  if (i < chapters.length-1) nav.append(btn('পরের →','pill',() => to(i+1)));
+  fit(0); view.append(el('h3', c.title), zoom, text, nav);
+}
+function applySite(c) {
+  if (c.name) { document.title = c.name; document.querySelectorAll('.sitename').forEach(e => e.textContent = c.name); }
+  if (c.tagline) $('tagline').textContent = c.tagline;
+  if (c.color) document.documentElement.style.setProperty('--ac', c.color);
+  if (c.logo) $('logo').src = c.logo;
+  $('logo').hidden = !c.logo;
+  if (c.greet) $('greet').textContent = c.greet;
+  $('foot').textContent = c.footer || '';
+  if (c.cover) document.documentElement.style.setProperty('--bg-img', 'url(' + JSON.stringify(c.cover) + ')');
+  else document.documentElement.style.removeProperty('--bg-img');
+}
+
+if (store.get('dark') === '1') document.documentElement.classList.add('dark');
+$('theme').onclick = () => store.set('dark', document.documentElement.classList.toggle('dark') ? '1' : '0');
+if (typeof firebase === 'undefined') {
+  $('login').hidden = false;
+  $('form').onsubmit = e => e.preventDefault();
+  msg('Firebase লোড হয়নি। ইন্টারনেট চালু করে Chrome-এ খুলুন।', true);
+} else {
+  firebase.initializeApp(firebaseConfig);
+  auth = firebase.auth(); db = firebase.firestore(); auth.languageCode = 'bn';
+  $('tIn').onclick = () => setTab(false); $('tUp').onclick = () => setTab(true);
+  $('eye').onclick = () => $('pass').type = $('pass').type === 'password' ? 'text' : 'password';
+  $('forgot').onclick = () => {
+    const m = $('email').value.trim();
+    if (!m) return msg('আগে ইমেইল লিখুন।');
+    auth.sendPasswordResetEmail(m).then(() => msg('পাসওয়ার্ড বদলানোর লিংক ইমেইলে পাঠানো হয়েছে।'), fail);
+  };
+  $('form').onsubmit = async e => {
+    e.preventDefault(); $('submit').disabled = true;
+    const m = $('email').value.trim(), p = $('pass').value;
+    try {
+      if (signup) {
+        const {user} = await auth.createUserWithEmailAndPassword(m, p);
+        await user.updateProfile({displayName: $('fname').value.trim()});
+        await saveMember(user); $('hello').textContent = 'স্বাগতম, ' + (user.displayName || 'ভক্ত');
+      } else await auth.signInWithEmailAndPassword(m, p);
+    } catch (err) { fail(err); }
+    $('submit').disabled = false;
+  };
+  $('google').onclick = () => {
+    const g = new firebase.auth.GoogleAuthProvider(); g.setCustomParameters({prompt:'select_account'});
+    auth.signInWithPopup(g).catch(fail);
+  };
+  $('logout').onclick = () => auth.signOut();
+  window.onhashchange = () => { render(); scrollTo(0,0); };
+  db.collection('site').doc('config').onSnapshot(d => applySite(d.data() || {}), () => {});
+  auth.onAuthStateChanged(u => {
+    stops.forEach(f => f()); stops = []; watch(null); msg();
+    $('login').hidden = !!u; $('app').hidden = !u;
+    if (!u) return $('form').reset();
+    $('hello').textContent = 'স্বাগতম, ' + (u.displayName || 'ভক্ত');
+    saveMember(u).catch(() => msg('সদস্য তথ্য সেভ হয়নি। Firestore Rules দেখুন।'));
+    stops.push(db.collection('books').onSnapshot(s => {
+      books = s.empty ? DEFAULT_BOOKS : s.docs.map(d => ({id:d.id, ...d.data()})).sort((a,b) => (a.order||0)-(b.order||0)); render();
+    }, fail));
+    render();
+  });
+}
+</script>
+</body>
+</html>

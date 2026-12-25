@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>অ্যাডমিন · মতুয়া ডিজিটাল গ্রন্থাগার</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+Bengali:wght@400;600;800&family=Hind+Siliguri:wght@400;600&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:#fbf5ea;color:#2a160f;font:16px/1.7 'Hind Siliguri',sans-serif}
+.top{background:linear-gradient(160deg,#8e2a1d,#3c0d0b);color:#ffe3a8;padding:18px;text-align:center;border-bottom:3px solid #d6a243;font:800 1.2rem 'Noto Serif Bengali'}
+main{max-width:720px;margin:auto;padding:16px}
+.card{background:#fff;border:1px solid #ead9bd;border-radius:18px;padding:16px;margin:12px 0;box-shadow:0 8px 24px #5a2a1012;overflow-wrap:anywhere}
+input,textarea{width:100%;font:inherit;padding:11px;margin:4px 0 10px;border:1px solid #ead9bd;border-radius:12px;background:#fffaf0}
+textarea{min-height:140px}input[type=color]{height:48px;padding:4px}
+button,.up{font:600 1rem 'Hind Siliguri';border:0;border-radius:12px;padding:10px 16px;margin:4px 4px 4px 0;background:#8e2a1d;color:#fff;cursor:pointer;display:inline-block}
+.alt{background:#f1e4cc;color:#2a160f}.del{background:#b3261e}
+.tabs{display:flex;gap:6px}.tabs button{flex:1}
+#msg{position:fixed;bottom:12px;left:16px;right:16px;background:#2a160f;color:#fff;border-radius:12px;padding:10px;text-align:center}#msg:empty{display:none}
+</style>
+</head>
+<body>
+<div class="top">অ্যাডমিন প্যানেল</div>
+<main>
+<form id="form" class="card" hidden>
+  <input id="email" type="email" placeholder="জিমেইল ঠিকানা" required>
+  <input id="pass" type="password" placeholder="পাসওয়ার্ড (কমপক্ষে ৬ অক্ষর)" minlength="6" required>
+  <button>লগ ইন</button><button type="button" class="alt" id="forgot">পাসওয়ার্ড রিসেট</button>
+</form>
+<nav id="nav" class="tabs" hidden><button id="tSite">সাইট</button><button id="tBooks">বই</button><button id="tUsers">সদস্য</button><button class="alt" id="out">লগ আউট</button></nav>
+<div id="view"></div>
+</main>
+<div id="msg">লোড হচ্ছে…</div>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script>
+const firebaseConfig = {
+  apiKey: "AIzaSyBkxn_IdP-353AQ0wjX0W1r4OrkH0AtPlg",
+  authDomain: "matua-degital-library.firebaseapp.com",
+  projectId: "matua-degital-library",
+  storageBucket: "matua-degital-library.firebasestorage.app",
+  messagingSenderId: "789003250926",
+  appId: "1:789003250926:web:20af349d4ab977607557ff"
+};
+const DEFAULT_BOOKS = [
+  {id:'harililamrita', title:'শ্রীশ্রী হরিলীলামৃত', author:'তারকচন্দ্র সরকার'},
+  {id:'guruchand-charit', title:'শ্রীশ্রী গুরুচাঁদ চরিত', author:'মহানন্দ হালদার'},
+  {id:'dwadash-ajna', title:'শ্রী শ্রী হরিচাঁদ ঠাকুরের দ্বাদশ আজ্ঞা'},
+  {id:'harisangeet', title:'শ্রী শ্রী হরিসঙ্গীত'},
+  {id:'mahasankirtan', title:'শ্রী শ্রী মহাসংকীর্তন'}
+];
+const $ = id => document.getElementById(id);
+let auth, db, stop, timer;
+const el = (tag, text, cls) => { const e = document.createElement(tag); if (text) e.textContent = text; if (cls) e.className = cls; return e; };
+const btn = (text, fn, cls) => { const b = el('button', text, cls); b.onclick = () => Promise.resolve(fn()).catch(fail); return b; };
+function msg(t) { $('msg').textContent = t || ''; clearTimeout(timer); timer = setTimeout(() => $('msg').textContent = '', 6000); }
+const fail = e => msg('হয়নি: ' + (e.code || e.message));
+const rows = s => s.docs.map(d => ({id:d.id, ...d.data()})).sort((a,b) => (a.order||0)-(b.order||0));
+
+function form(title, fields, data, save, del) {
+  const box = el('div','','card'), inp = {};
+  box.append(el('h3', title));
+  for (const [k,label,type] of fields) {
+    const i = el(type === 'area' ? 'textarea' : 'input');
+    if (type && type !== 'area') i.type = type;
+    i.value = data[k] ?? (type === 'color' ? '#8e2a1d' : '');
+    inp[k] = i; box.append(el('div', label), i);
+  }
+  box.append(btn('সেভ করুন', async () => {
+    const v = {}; for (const k in inp) v[k] = k === 'order' ? Number(inp[k].value) : inp[k].value.trim();
+    await save(v); msg('সেভ হয়েছে ✓');
+  }));
+  if (del) box.append(btn('মুছুন', async () => { if (confirm('সত্যিই মুছবেন?')) { await del(); msg('মোছা হয়েছে'); } }, 'del'));
+  box.inputs = inp; return box;
+}
+// ছবি ছোট করে সরাসরি ডাটাবেসে রাখা হয় (Storage লাগে না)
+function picker(input, max) {
+  const l = el('label','📷 ফোন থেকে ছবি বাছুন','up'), f = el('input'); f.type = 'file'; f.accept = 'image/*'; f.hidden = true; l.append(f);
+  f.onchange = () => {
+    const img = new Image();
+    img.onload = () => {
+      const r = Math.min(1, max / Math.max(img.width, img.height)), c = el('canvas');
+      c.width = img.width * r; c.height = img.height * r;
+      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+      input.value = c.toDataURL('image/webp', .75); msg('ছবি তৈরি। এবার "সেভ করুন" চাপুন।');
+    };
+    img.src = URL.createObjectURL(f.files[0]);
+  };
+  input.after(l);
+}
+async function siteTab() {
+  const ref = db.doc('site/config'), d = (await ref.get()).data() || {};
+  const box = form('ওয়েবসাইটের সব তথ্য', [['name','ওয়েবসাইটের নাম'],['greet','লগ ইন পেজের অভিবাদন'],['tagline','হোম পেজের শিরোনাম'],['footer','নিচের লেখা / নোটিশ','area'],['color','প্রধান রং','color'],['logo','লোগো (লিঙ্ক বা ছবি)'],['cover','লগ ইন ব্যাকগ্রাউন্ড (লিঙ্ক বা ছবি)']], d, v => ref.set(v, {merge:true}));
+  $('view').replaceChildren(box); picker(box.inputs.logo, 200); picker(box.inputs.cover, 1000);
+}
+const BF = [['title','বইয়ের নাম'],['author','রচয়িতা'],['order','ক্রম','number']];
+const CF = [['title','অধ্যায়ের নাম'],['body','মূল পাঠ','area'],['order','ক্রম','number']];
+function booksTab() {
+  stop = db.collection('books').onSnapshot(s => {
+    const list = rows(s), v = $('view'); v.replaceChildren();
+    if (!list.length) return v.append(btn('প্রথমে ৫টি বই ডাটাবেসে যোগ করুন', () => {
+      const b = db.batch();
+      DEFAULT_BOOKS.forEach(({id, ...x}, i) => b.set(db.collection('books').doc(id), {...x, order:i+1}));
+      return b.commit();
+    }));
+    list.forEach(x => { const c = el('div','','card'); c.append(el('b', x.title), el('br'), btn('সম্পাদনা ও অধ্যায়', () => editBook(x))); v.append(c); });
+    const add = form('নতুন বই', BF, {order:list.length+1}, d => db.collection('books').add(d));
+    v.append(add);
+  }, fail);
+}
+async function editBook(b) {
+  stop && stop(); stop = null;
+  const ref = db.collection('books').doc(b.id), col = ref.collection('chapters');
+  const ch = rows(await col.get()), v = $('view');
+  const again = async () => editBook({id:b.id, ...(await ref.get()).data()});
+  v.replaceChildren(btn('← সব বই', () => show(booksTab), 'alt'),
+    form('বইয়ের তথ্য', BF, b, d => ref.set(d, {merge:true}), async () => {
+      const all = (await col.get()).docs;
+      for (const d of all) await d.ref.delete();
+      await ref.delete(); show(booksTab);
+    }));
+  v.append(form('নতুন অধ্যায় যোগ করুন', CF, {order:ch.length+1}, async d => { await col.add(d); await again(); }), el('h3','অধ্যায়সমূহ (' + ch.length + ')'));
+  ch.forEach(c => v.append(btn(c.order + '। ' + c.title, () => {
+    v.replaceChildren(btn('← ফিরুন', again, 'alt'), form('অধ্যায় সম্পাদনা', CF, c, d => col.doc(c.id).set(d), async () => { await col.doc(c.id).delete(); await again(); }));
+  }, 'alt'), el('br')));
+}
+function usersTab() {
+  stop = db.collection('users').onSnapshot(s => {
+    const q = el('input'), list = el('div'); q.placeholder = 'নাম বা ইমেইল খুঁজুন';
+    const draw = () => {
+      list.replaceChildren();
+      s.docs.map(d => d.data()).filter(u => ((u.name||'') + u.email).toLowerCase().includes(q.value.toLowerCase())).forEach(u => {
+        const c = el('div','','card'), when = u.createdAt ? u.createdAt.toDate().toLocaleDateString('bn-BD') : '';
+        c.append(el('b', u.name || 'নাম নেই'), el('div', u.email), el('small', 'যোগ দিয়েছেন: ' + when)); list.append(c);
+      });
+    };
+    q.oninput = draw; draw();
+    $('view').replaceChildren(el('h2', 'মোট সদস্য: ' + s.size.toLocaleString('bn-BD')), q, list);
+  }, fail);
+}
+function show(tab) { stop && stop(); stop = null; $('view').replaceChildren(); Promise.resolve(tab()).catch(fail); }
+
+if (typeof firebase === 'undefined') msg('Firebase লোড হয়নি। ইন্টারনেট দেখুন ও Chrome-এ খুলুন।');
+else {
+  firebase.initializeApp(firebaseConfig); auth = firebase.auth(); db = firebase.firestore();
+  const cred = () => [$('email').value.trim(), $('pass').value];
+  $('form').onsubmit = e => { e.preventDefault(); auth.signInWithEmailAndPassword(...cred()).catch(fail); };
+  $('forgot').onclick = () => auth.sendPasswordResetEmail(cred()[0]).then(() => msg('ইমেইলে লিঙ্ক পাঠানো হয়েছে'), fail);
+  $('out').onclick = () => auth.signOut();
+  $('tSite').onclick = () => show(siteTab); $('tBooks').onclick = () => show(booksTab); $('tUsers').onclick = () => show(usersTab);
+  auth.onAuthStateChanged(async u => {
+    stop && stop(); stop = null; msg(); $('view').replaceChildren(); $('form').hidden = !!u; $('nav').hidden = true;
+    if (!u) return;
+    let ok = false;
+    try { await db.collection('users').limit(1).get({source:'server'}); ok = true; } catch (e) { if (e.code !== 'permission-denied') fail(e); }
+    if (ok) { $('nav').hidden = false; return show(siteTab); }
+    const c = el('div','','card');
+    c.append(el('h3','এই অ্যাকাউন্টের অ্যাডমিন অনুমতি নেই'), el('p', u.email + ' — Firestore Rules-এ এই ইমেইলটি অ্যাডমিন হিসেবে বসানো আছে কি না দেখুন।'),
+      btn('আবার দেখুন', () => location.reload()), btn('লগ আউট', () => auth.signOut(), 'alt'));
+    $('view').append(c);
+  });
+}
+</script>
+</body>
+</html>
